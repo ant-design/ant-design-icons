@@ -534,6 +534,29 @@ describe('Icon.createFromIconfontCN({scriptUrl:[]})', () => {
     expect(snapshotOf(wrapper)).toMatchSnapshot();
   });
 
+  it('should not mutate scriptUrl array or throw on frozen array', () => {
+    const urls = ['//at.alicdn.com/t/font_no_mutate_1.js', '//at.alicdn.com/t/font_no_mutate_2.js'];
+    createFromIconfontCN({ scriptUrl: urls });
+    expect(urls).toEqual([
+      '//at.alicdn.com/t/font_no_mutate_1.js',
+      '//at.alicdn.com/t/font_no_mutate_2.js',
+    ]);
+
+    const firstScript = document.querySelector(
+      'script[data-namespace="//at.alicdn.com/t/font_no_mutate_2.js"]',
+    );
+    expect(firstScript).not.toBeNull();
+
+    const frozenUrls = Object.freeze([
+      '//at.alicdn.com/t/font_frozen_1.js',
+      '//at.alicdn.com/t/font_frozen_2.js',
+    ]);
+    expect(() => createFromIconfontCN({ scriptUrl: frozenUrls as string[] })).not.toThrow();
+    expect(
+      document.querySelector('script[data-namespace="//at.alicdn.com/t/font_frozen_2.js"]'),
+    ).not.toBeNull();
+  });
+
   it('should support provider', () => {
     const wrapper = render(
       <IconProvider value={{ prefixCls: 'bamboo' }}>
