@@ -90,6 +90,18 @@ describe('Icon', () => {
   mountTest(CheckCircleTwoTone);
 
   it.each([
+    ['HomeOutlined', HomeOutlined],
+    ['CloseCircleFilled', CloseCircleFilled],
+    ['CheckCircleTwoTone', CheckCircleTwoTone],
+  ] as const)('keeps the display name and forwards the span ref for %s', (name, IconComponent) => {
+    const ref = React.createRef<HTMLSpanElement>();
+    const { container } = testingLibRender(<IconComponent ref={ref} />);
+
+    expect(IconComponent.displayName).toBe(name);
+    expect(ref.current).toBe(container.querySelector('span'));
+  });
+
+  it.each([
     ['undefined single-tone', AntdIconLight, undefined],
     ['null single-tone', AntdIconLight, null],
     ['symbol single-tone', AntdIconLight, Symbol('icon')],
