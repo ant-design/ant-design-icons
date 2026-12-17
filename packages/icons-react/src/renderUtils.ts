@@ -158,7 +158,10 @@ export const useInsertStyles = (eleRef: React.RefObject<HTMLElement>) => {
     const ele = eleRef.current;
     const shadowRoot = getShadowRoot(ele);
 
-    updateCSS(mergedStyleStr, '@ant-design-icons', {
+    // Layered styles use their own key. Reusing a prepended unlayered node would
+    // rewrite it in place to `@layer xxx {}` at the top of <head>, which defines
+    // the layer before the app's own `@layer` order statement.
+    updateCSS(mergedStyleStr, layer ? `@ant-design-icons-${layer}` : '@ant-design-icons', {
       prepend: !layer,
       csp,
       attachTo: shadowRoot,
