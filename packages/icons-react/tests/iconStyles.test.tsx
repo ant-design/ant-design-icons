@@ -41,6 +41,29 @@ describe('Render with styles', () => {
     expect(shadow.querySelector('style')).toBeTruthy();
   });
 
+  it('layered styles do not reuse a prepended unlayered style node', () => {
+    const head = document.querySelector('head')!;
+    const layerOrder = document.createElement('style');
+    layerOrder.innerHTML = '@layer reset, antd;';
+    head.appendChild(layerOrder);
+
+    // An icon without layer context mounts first and prepends unlayered styles
+    render(<Icon icon={TwitterOutlined} />);
+    // A layered icon mounts later
+    render(
+      <IconProvider value={{ layer: 'antd' }}>
+        <Icon icon={TwitterOutlined} />
+      </IconProvider>,
+    );
+
+    const styles = Array.from(head.querySelectorAll('style'));
+    const layered = styles.filter((style) => style.innerHTML.includes('@layer antd {'));
+
+    expect(head.firstElementChild!.innerHTML).not.toContain('@layer');
+    expect(layered).toHaveLength(1);
+    expect(styles.indexOf(layered[0])).toBeGreaterThan(styles.indexOf(layerOrder));
+  });
+
   it('updateCSS should do nothing without DOM', () => {
     vi.stubGlobal('window', undefined);
 

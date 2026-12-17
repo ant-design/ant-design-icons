@@ -158,7 +158,7 @@ export const useInsertStyles = (eleRef: React.RefObject<HTMLElement>) => {
     const ele = eleRef.current;
     const shadowRoot = getShadowRoot(ele);
 
-    updateCSS(mergedStyleStr, '@ant-design-icons', {
+    updateCSS(mergedStyleStr, layer ? `@ant-design-icons-${layer}` : '@ant-design-icons', {
       prepend: !layer,
       csp,
       attachTo: shadowRoot,
